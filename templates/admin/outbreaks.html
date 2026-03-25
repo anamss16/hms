@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Disease Outbreak Detection{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-shield-exclamation me-2"></i>Disease Outbreak Detection</h1>
+    <p>Monitor disease patterns and outbreak alerts</p>
+</div>
+
+<!-- Active Alerts -->
+{% if alerts %}
+<div class="row g-3 mb-4">
+    {% for alert in alerts %}
+    <div class="col-md-6 col-lg-4 slide-up stagger-{{ loop.index if loop.index <= 6 else 6 }}">
+        <div
+            class="card border-0 shadow-sm border-start border-3 border-{{ 'danger' if alert.severity == 'critical' else 'warning' if alert.severity in ['high', 'medium'] else 'info' }}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="mb-0">{{ alert.disease }}</h5>
+                    <span
+                        class="badge bg-{{ 'danger' if alert.severity == 'critical' else 'warning text-dark' if alert.severity in ['high', 'medium'] else 'info' }}">
+                        {{ alert.severity|upper }}
+                    </span>
+                </div>
+                <div class="row text-center mt-3">
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-danger-subtle">
+                            <small class="d-block text-muted">Cases</small>
+                            <strong class="text-danger fs-4">{{ alert.cases }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-secondary-subtle">
+                            <small class="d-block text-muted">Threshold</small>
+                            <strong class="text-secondary fs-4">{{ alert.threshold }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="progress mt-3" style="height:8px;">
+                    <div class="progress-bar bg-{{ 'danger' if alert.severity == 'critical' else 'warning' }}"
+                        style="width:{{ [100, (alert.cases / alert.threshold * 100)]|min }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-success border-0 shadow-sm mb-4">
+    <i class="bi bi-shield-check me-2 fs-5"></i>
+    <strong>No active outbreak alerts.</strong> All disease counts are below threshold levels.
+</div>
+{% endif %}
+
+<!-- Historical Alerts -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent">
+        <h5 class="mb-0"><i class="bi bi-journal-text me-2"></i>Alert History</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if saved_alerts %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Disease</th>
+                        <th>Cases</th>
+                        <th>Severity</th>
+                        <th>Detected</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sa in saved_alerts %}
+                    <tr>
+                        <td class="fw-medium">{{ sa.disease_name }}</td>
+                        <td>{{ sa.case_count }}</td>
+                        <td><span
+                                class="badge bg-{{ 'danger' if sa.severity == 'critical' else 'warning text-dark' if sa.severity in ['high', 'medium'] else 'info' }}">{{
+                                sa.severity }}</span></td>
+                        <td>{{ sa.detected_at[:10] if sa.detected_at else '' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">No historical alerts recorded.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

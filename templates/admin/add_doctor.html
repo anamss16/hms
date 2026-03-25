@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Add Doctor{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-person-plus me-2"></i>Add New Doctor</h1>
+            <p>Register a new doctor to the system</p>
+        </div>
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-light btn-sm"><i
+                class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm slide-up">
+            <div class="card-header bg-transparent">
+                <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Add New Doctor</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <h6 class="text-muted mb-3">Doctor Profile</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('name') }} *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('specialization') }} *</label>
+                            <input type="text" name="specialization" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('phone') }}</label>
+                            <input type="text" name="phone" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('nav_hospitals') }}</label>
+                            <select name="hospital_id" class="form-select">
+                                <option value="">— No Hospital —</option>
+                                {% for h in hospitals %}
+                                <option value="{{ h.id }}">{{ h.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted mb-3">Login Account (Optional)</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">{{ _('username') }}</label>
+                            <input type="text" name="username" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ _('email') }}</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ _('password') }}</label>
+                            <input type="password" name="password" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ _('save')
+                            }}</button>
+                        <a href="{{ url_for('admin.doctors') }}" class="btn btn-outline-secondary">{{ _('cancel') }}</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

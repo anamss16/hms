@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('queue_status') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-clock me-2"></i>{{ _('queue_status') }}</h1>
+    <p>Check your position and estimated wait time</p>
+</div>
+
+{% if entries %}
+<div class="row g-3">
+    {% for entry in entries %}
+    <div class="col-md-6 slide-up stagger-{{ loop.index if loop.index <= 6 else 6 }}">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h6 class="mb-0"><i class="bi bi-person-badge me-1"></i>Dr. {{ entry.doctor_name }}</h6>
+                    <span class="badge bg-{{ 'info' if entry.status == 'waiting' else 'success' }}">{{
+                        entry.status|capitalize }}</span>
+                </div>
+                {% if entry.date %}
+                <p class="text-muted small mb-2"><i class="bi bi-calendar me-1"></i>{{ entry.date }} at {{
+                    entry.time_slot }}</p>
+                {% endif %}
+                <div class="row g-2 text-center mt-2">
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-primary-subtle">
+                            <small class="d-block text-muted">Position</small>
+                            <strong class="text-primary fs-5 count-up">#{{ entry.position }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-warning-subtle">
+                            <small class="d-block text-muted">Est. Wait</small>
+                            <strong class="text-warning fs-5">{{ entry.estimated_wait }}m</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-success-subtle">
+                            <small class="d-block text-muted">Priority</small>
+                            <strong class="text-success fs-6">{{ entry.priority_score|int }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-clock"></i>
+    <p>You have no active queue entries. Book an appointment to join the queue.</p>
+</div>
+{% endif %}
+{% endblock %}

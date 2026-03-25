@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Analytics{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-graph-up me-2"></i>Hospital Analytics — Digital Twin</h1>
+    <p>Real-time performance metrics and AI-powered insights</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-people fs-2 text-primary"></i>
+            <h3 class="fw-bold mb-0">{{ total_patients }}</h3>
+            <small class="text-muted">Total Patients</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-person-badge fs-2 text-success"></i>
+            <h3 class="fw-bold mb-0">{{ total_doctors }}</h3>
+            <small class="text-muted">Total Doctors</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-calendar-check fs-2 text-warning"></i>
+            <h3 class="fw-bold mb-0">{{ total_appointments }}</h3>
+            <small class="text-muted">Total Appointments</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-hospital fs-2 text-info"></i>
+            <h3 class="fw-bold mb-0">{{ hospitals|length }}</h3>
+            <small class="text-muted">Hospitals</small>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Appointment Status</h6>
+            </div>
+            <div class="card-body"><canvas id="statusChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Appointments (Last 7 Days)</h6>
+            </div>
+            <div class="card-body"><canvas id="dailyChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Priority Distribution</h6>
+            </div>
+            <div class="card-body"><canvas id="priorityChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Specializations</h6>
+            </div>
+            <div class="card-body"><canvas id="specChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Patient Age Groups</h6>
+            </div>
+            <div class="card-body"><canvas id="ageChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Workload -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Doctor Workload</h6>
+            </div>
+            <div class="card-body"><canvas id="workloadChart" height="200"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0">Bed Occupancy</h6>
+            </div>
+            <div class="card-body p-0">
+                {% for h in hospitals %}
+                <div class="p-3 {{ 'border-bottom' if not loop.last }}">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong class="small">{{ h.name }}</strong>
+                        <small>{{ h.available_beds }}/{{ h.total_beds }}</small>
+                    </div>
+                    {% set occupancy = ((h.total_beds - h.available_beds) / h.total_beds * 100)|int if h.total_beds else
+                    0 %}
+                    <div class="progress" style="height:8px;">
+                        <div class="progress-bar bg-{{ 'danger' if occupancy > 80 else 'warning' if occupancy > 50 else 'success' }}"
+                            style="width:{{ occupancy }}%"></div>
+                    </div>
+                    <small class="text-muted">{{ occupancy }}% occupied</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+    const palette = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
+
+    // Appointment Status (Doughnut)
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [{% for s in status_stats %}'{{ s.status|capitalize }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            data: [{% for s in status_stats %}{{ s.count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6366f1']
+        }]
+    },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+    // Daily Appointments (Bar)
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for d in daily_stats %}'{{ d.date }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            label: 'Appointments',
+            data: [{% for d in daily_stats %}{{ d.count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: '#4f46e5',
+        borderRadius: 6
+        }]
+    },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+    // Priority (Pie)
+    new Chart(document.getElementById('priorityChart'), {
+        type: 'pie',
+        data: {
+            labels: [{% for p in priority_stats %}'{{ p.priority|capitalize }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            data: [{% for p in priority_stats %}{{ p.count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+        }]
+    },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+    // Specializations (Polar Area)
+    new Chart(document.getElementById('specChart'), {
+        type: 'polarArea',
+        data: {
+            labels: [{% for s in spec_dist %}'{{ s.specialization }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            data: [{% for s in spec_dist %}{{ s.count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: palette
+        }]
+    },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+    // Age Groups (Doughnut)
+    new Chart(document.getElementById('ageChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [{% for a in age_dist %}'{{ a.age_group }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            data: [{% for a in age_dist %}{{ a.count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: ['#06b6d4', '#4f46e5', '#f59e0b', '#ef4444', '#94a3b8']
+        }]
+    },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+    // Doctor Workload (Horizontal Bar)
+    new Chart(document.getElementById('workloadChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for d in doctor_load %}'Dr. {{ d.name }}'{{ ',' if not loop.last }}{% endfor %}],
+        datasets: [{
+            label: 'Appointments',
+            data: [{% for d in doctor_load %}{{ d.appointment_count }}{{ ',' if not loop.last }}{% endfor %}],
+        backgroundColor: palette,
+        borderRadius: 6
+        }]
+    },
+        options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

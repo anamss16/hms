@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('book') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-calendar-plus me-2"></i>{{ _('book') }}</h1>
+    <p>Schedule an appointment with Dr. {{ doctor.name }} — {{ doctor.specialization }}</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm slide-up">
+            <div class="card-header bg-transparent">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="doctor-avatar" style="width:48px;height:48px;font-size:1.2rem;">
+                        <i class="bi bi-person-circle text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">Dr. {{ doctor.name }}</h5>
+                        <small class="text-muted">{{ doctor.specialization }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="bookingForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('date') }} *</label>
+                            <input type="date" name="date" id="appointmentDate" class="form-control" min="{{ now }}"
+                                value="{{ selected_date or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('time') }} *</label>
+                            <select name="time_slot" id="timeSlotSelect" class="form-select" required>
+                                <option value="">Select time slot...</option>
+                                {% for slot in time_slots %}
+                                <option value="{{ slot }}">{{ slot }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic slot availability -->
+                    <div id="slotAvailability" class="mb-3" style="display:none;">
+                        <div class="alert alert-info mb-2">
+                            <i class="bi bi-info-circle me-1"></i><span id="availabilityText">Loading...</span>
+                        </div>
+                        <div id="availableSlotBadges" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Smart suggestions -->
+                    {% if suggested_slots %}
+                    <div class="alert alert-warning mb-3">
+                        <i class="bi bi-lightbulb me-1"></i>{{ _('smart_suggestions') }}
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            {% for slot in suggested_slots %}
+                            <button type="button" class="btn btn-sm btn-outline-success suggested-slot"
+                                onclick="selectSlot('{{ slot }}')">{{ slot }}</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="normal">{{ _('priority_normal') }}</option>
+                                <option value="urgent">{{ _('priority_urgent') }}</option>
+                                <option value="emergency">{{ _('priority_emergency') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Book For</label>
+                            <select name="family_member_id" class="form-select">
+                                <option value="">Self</option>
+                                {% for fm in family_members %}
+                                <option value="{{ fm.id }}">{{ fm.name }} ({{ fm.relationship }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <div class="input-group">
+                            <textarea name="notes" id="notesField" class="form-control" rows="3"
+                                placeholder="Describe symptoms or reason..."></textarea>
+                            <button type="button" class="btn btn-outline-primary" id="voiceBtn" onclick="toggleVoice()"
+                                title="Voice Input">
+                                <i class="bi bi-mic" id="voiceIcon"></i>
+                            </button>
+                        </div>
+                        <small id="voiceStatus" class="text-muted" style="display:none;"><i
+                                class="bi bi-record-circle text-danger"></i> Listening...</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-check me-1"></i>{{
+                            _('book') }}</button>
+                        <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline-secondary">{{ _('cancel')
+                            }}</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const doctorId = {{ doctor.id }};
+
+    function selectSlot(slot) { document.getElementById('timeSlotSelect').value = slot; }
+
+    // ── Slot availability AJAX ──
+    document.getElementById('appointmentDate').addEventListener('change', function () {
+        const date = this.value;
+        if (!date) return;
+        const container = document.getElementById('slotAvailability');
+        const badges = document.getElementById('availableSlotBadges');
+        const text = document.getElementById('availabilityText');
+        container.style.display = 'block';
+        text.textContent = 'Loading...';
+        badges.innerHTML = '';
+
+        fetch(`/patient/api/available-slots/${doctorId}/${date}`)
+            .then(r => r.json())
+            .then(data => {
+                const select = document.getElementById('timeSlotSelect');
+                Array.from(select.options).forEach(opt => {
+                    if (data.booked.includes(opt.value)) {
+                        opt.disabled = true;
+                        opt.textContent = opt.value + ' (Booked)';
+                    } else if (opt.value) {
+                        opt.disabled = false;
+                        opt.textContent = opt.value;
+                    }
+                });
+                if (data.available.length === 0) {
+                    text.textContent = 'No slots available. Try another date.';
+                } else {
+                    text.textContent = `${data.available.length} slot(s) available, ${data.booked.length} booked.`;
+                    data.available.forEach(slot => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'btn btn-sm btn-outline-success suggested-slot';
+                        btn.textContent = slot;
+                        btn.onclick = () => selectSlot(slot);
+                        badges.appendChild(btn);
+                    });
+                }
+            })
+            .catch(() => { text.textContent = 'Could not load availability.'; });
+    });
+
+    if (document.getElementById('appointmentDate').value) {
+        document.getElementById('appointmentDate').dispatchEvent(new Event('change'));
+    }
+
+    // ── Voice Booking (Web Speech API) ──
+    let recognition = null;
+    let isListening = false;
+
+    function toggleVoice() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert('Voice input is not supported in your browser. Try Chrome or Edge.');
+            return;
+        }
+
+        if (isListening) {
+            recognition.stop();
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = function () {
+            isListening = true;
+            document.getElementById('voiceIcon').className = 'bi bi-mic-fill text-danger';
+            document.getElementById('voiceStatus').style.display = '';
+            document.getElementById('voiceBtn').classList.add('btn-danger');
+            document.getElementById('voiceBtn').classList.remove('btn-outline-primary');
+        };
+
+        recognition.onresult = function (event) {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById('notesField').value += (document.getElementById('notesField').value ? '\n' : '') + transcript;
+        };
+
+        recognition.onend = function () {
+            isListening = false;
+            document.getElementById('voiceIcon').className = 'bi bi-mic';
+            document.getElementById('voiceStatus').style.display = 'none';
+            document.getElementById('voiceBtn').classList.remove('btn-danger');
+            document.getElementById('voiceBtn').classList.add('btn-outline-primary');
+        };
+
+        recognition.onerror = function (event) {
+            console.error('Speech error:', event.error);
+            recognition.stop();
+        };
+
+        recognition.start();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('symptom_checker') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-robot me-2"></i>{{ _('symptom_checker') }}</h1>
+    <p>AI-powered symptom analysis and specialist recommendations</p>
+</div>
+
+<div class="row g-4">
+    <!-- Input -->
+    <div class="col-lg-5 slide-up stagger-1">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-clipboard2-pulse me-2"></i>Select Your Symptoms</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <input type="text" id="symptomSearch" class="form-control" placeholder="Search symptoms..."
+                            oninput="filterSymptoms()">
+                    </div>
+                    <div class="symptom-grid" id="symptomGrid" style="max-height: 350px; overflow-y: auto;">
+                        {% for symptom in all_symptoms %}
+                        <div class="form-check symptom-item mb-2">
+                            <input class="form-check-input" type="checkbox" name="symptoms" value="{{ symptom }}"
+                                id="sym_{{ loop.index }}" {% if symptom in selected_symptoms %}checked{% endif %}>
+                            <label class="form-check-label" for="sym_{{ loop.index }}">
+                                <i class="bi bi-activity me-1 text-muted"></i>{{ symptom|capitalize }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <i class="bi bi-search me-1"></i>Analyze Symptoms
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-lg-7 slide-up stagger-2">
+        {% if results %}
+        <div class="card border-0 shadow-sm mb-3 scale-in">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="urgency-indicator bg-{{ results.urgency_info.color }}"
+                        style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+                        <i
+                            class="bi bi-{{ 'exclamation-triangle' if results.urgency == 'high' else 'exclamation-circle' if results.urgency == 'medium' else 'check-circle' }} text-white fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">Urgency: <span class="text-{{ results.urgency_info.color }}">{{
+                                results.urgency_info.label }}</span></h5>
+                        <p class="mb-0 text-muted small">{{ results.urgency_info.advice }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if results.conditions %}
+        <div class="card border-0 shadow-sm mb-3 scale-in" style="animation-delay:0.1s;">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Possible Conditions</h5>
+            </div>
+            <div class="card-body p-0">
+                {% for cond in results.conditions %}
+                <div
+                    class="d-flex align-items-center justify-content-between p-3 {{ 'border-bottom' if not loop.last }}">
+                    <div>
+                        <strong>{{ cond.name }}</strong>
+                        <div class="progress mt-1" style="height:6px;width:120px;">
+                            <div class="progress-bar bg-{{ 'danger' if cond.confidence > 60 else 'warning' if cond.confidence > 40 else 'info' }}"
+                                style="width:{{ cond.confidence }}%"></div>
+                        </div>
+                    </div>
+                    <span
+                        class="badge bg-{{ 'danger' if cond.confidence > 60 else 'warning text-dark' if cond.confidence > 40 else 'info' }}-subtle text-{{ 'danger' if cond.confidence > 60 else 'warning' if cond.confidence > 40 else 'info' }}">
+                        {{ cond.confidence }}% match
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.specializations %}
+        <div class="card border-0 shadow-sm scale-in" style="animation-delay:0.2s;">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Recommended Specialists</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for spec in results.specializations %}
+                    <span class="badge bg-primary-subtle text-primary fs-6 py-2 px-3">
+                        <i class="bi bi-person-badge me-1"></i>{{ spec }}
+                    </span>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>{{ _('book') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-robot fs-1 text-primary opacity-50"
+                style="animation: emptyBounce 3s ease-in-out infinite;display:inline-block;"></i>
+            <h5 class="mt-3 text-muted">AI Symptom Triage</h5>
+            <p class="text-muted">Select your symptoms on the left and click "Analyze" to get AI-powered insights.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function filterSymptoms() {
+        const q = document.getElementById('symptomSearch').value.toLowerCase();
+        document.querySelectorAll('.symptom-item').forEach(item => {
+            const label = item.querySelector('label').textContent.toLowerCase();
+            item.style.display = label.includes(q) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

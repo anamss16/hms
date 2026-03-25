@@ -1,0 +1,87 @@
+### Product Requirements Document (MVP Version)
+
+**Hospital Management System (Web Application)**
+
+#### 1. Project Overview
+
+The Hospital Management System (HMS) is a web-based application designed to digitize and automate hospital operations. For this initial version, the system focuses strictly on replacing manual scheduling by managing basic patient records, doctor profiles, and appointment bookings.
+
+#### 2. Goals and Objectives (V1 Scope)
+
+* Digitally manage basic patient records.
+* Maintain doctor information and availability.
+* Enable patients to book appointments online.
+* Provide secure role-based login for hospital staff and patients.
+
+#### 3. Target Users
+
+* **Admin:** Manages the system data.
+* **Doctors:** Views their daily schedules.
+* **Patients:** Books and views their own appointments.
+
+#### 4. System Modules (MVP Core)
+
+**1. Authentication and Security Module**
+
+* Role-based login (Admin, Doctor, Patient).
+
+
+* Secure password authentication.
+
+
+
+**2. Admin Module**
+
+* Administrators can add or manage doctors, view patient information, and monitor appointments.
+
+
+
+**3. Doctor Module**
+
+* Doctors can log into the system to view their appointments.
+
+
+
+**4. Patient Module**
+
+* Patients can register and interact with the system to book appointments.
+
+
+
+*Note: Billing, Prescriptions, Reports, and Analytics have been intentionally excluded from this V1 to ensure the project remains achievable.*
+
+#### 5. Functional Requirements
+
+* User registration and login for three distinct roles.
+* Admin dashboard to perform CRUD operations on Doctor profiles.
+* Patient dashboard to view available doctors and create an appointment.
+* Doctor dashboard to read upcoming appointments.
+* Data storage and retrieval for users and appointments.
+
+#### 6. Technologies Used
+
+* 
+**Backend:** Python with Flask or Django framework.
+
+
+* 
+**Frontend:** User interface developed using HTML, CSS, Bootstrap, and JavaScript.
+
+
+* **Database:** SQLite (perfect for local development and MVP testing).
+
+#### 7. System Architecture
+
+The system follows a three-layer architecture:
+
+* **Presentation Layer (Frontend):** Handles the user interface.
+* 
+**Application Layer (Backend):** Business logic implemented using Python with Flask or Django.
+
+
+* 
+**Data Layer (Database):** Stores patient records, doctor data, and appointments using SQLite.
+
+
+
+---

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('edit_hospital') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-pencil me-2"></i>{{ _('edit_hospital') }} — {{ hospital.name }}</h1>
+            <p>Update hospital information</p>
+        </div>
+        <a href="{{ url_for('admin.hospitals') }}" class="btn btn-light btn-sm"><i
+                class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm slide-up">
+            <div class="card-header bg-transparent">
+                <h4 class="mb-0"><i class="bi bi-pencil me-2"></i>{{ _('edit_hospital') }} — {{ hospital.name }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('name') }} *</label>
+                            <input type="text" name="name" class="form-control" value="{{ hospital.name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ _('city') }}</label>
+                            <input type="text" name="city" class="form-control" value="{{ hospital.city or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">{{ _('address') }}</label>
+                            <input type="text" name="address" class="form-control" value="{{ hospital.address or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ _('phone') }}</label>
+                            <input type="text" name="phone" class="form-control" value="{{ hospital.phone or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label"><i class="bi bi-truck me-1"></i>Ambulance Number</label>
+                            <input type="text" name="ambulance_number" class="form-control"
+                                value="{{ hospital.ambulance_number or '' }}" placeholder="e.g. 108">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" name="latitude" class="form-control" step="any"
+                                value="{{ hospital.latitude or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" name="longitude" class="form-control" step="any"
+                                value="{{ hospital.longitude or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ _('save')
+                            }}</button>
+                        <a href="{{ url_for('admin.hospitals') }}" class="btn btn-outline-secondary">{{ _('cancel')
+                            }}</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

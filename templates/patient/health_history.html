@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('health_timeline') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-heart-pulse me-2"></i>{{ _('health_timeline') }}</h1>
+    <p>Your complete medical journey at a glance</p>
+</div>
+
+{% if patient %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        {% if records %}
+        <div class="timeline slide-up">
+            {% for record in records %}
+            <div class="timeline-item">
+                <div
+                    class="timeline-marker bg-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'secondary' }}">
+                </div>
+                <div class="timeline-content">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span
+                                    class="badge bg-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'secondary' }}-subtle text-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'secondary' }}">
+                                    <i
+                                        class="bi bi-{{ 'activity' if record.record_type == 'diagnosis' else 'capsule' if record.record_type == 'treatment' else 'file-medical' if record.record_type == 'prescription' else 'calendar-check' if record.record_type == 'appointment' else 'journal-text' }} me-1"></i>
+                                    {{ record.record_type|capitalize }}
+                                </span>
+                                <small class="text-muted">{{ record.created_at[:10] if record.created_at else ''
+                                    }}</small>
+                            </div>
+                            <p class="mb-1">{{ record.description }}</p>
+                            {% if record.doctor_name %}
+                            <small class="text-muted"><i class="bi bi-person-badge me-1"></i>Dr. {{ record.doctor_name
+                                }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-heart-pulse"></i>
+            <p>No health records yet. Records will appear here after your appointments.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning slide-up">
+    <i class="bi bi-exclamation-triangle me-2"></i>Patient profile not found.
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('health_reports') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-file-earmark-medical me-2"></i>{{ _('health_reports') }}</h1>
+    <p>Upload and get AI-powered insights on your medical reports</p>
+</div>
+
+<div class="row g-4">
+    <!-- Upload -->
+    <div class="col-lg-5 slide-up stagger-1">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Upload & Analyze Report</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Report Type</label>
+                        <select name="report_type" class="form-select">
+                            <option value="Blood Test">Blood Test (CBC)</option>
+                            <option value="Liver Function">Liver Function Test</option>
+                            <option value="Kidney Function">Kidney Function Test</option>
+                            <option value="Thyroid Profile">Thyroid Profile</option>
+                            <option value="Lipid Profile">Lipid Profile</option>
+                            <option value="Diabetes Panel">Diabetes Panel (HbA1c)</option>
+                            <option value="General Checkup">General Checkup</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Report Data (paste results)</label>
+                        <textarea name="report_data" class="form-control" rows="8"
+                            placeholder="Paste your medical report text here...&#10;&#10;Example:&#10;Hemoglobin: 13.5 g/dL&#10;WBC Count: 7500 cells/mcL&#10;Glucose Fasting: 110 mg/dL&#10;Creatinine: 0.9&#10;Cholesterol: 220 mg/dL&#10;TSH: 3.2 mIU/L"
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-robot me-1"></i>Analyze with AI
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis / Reports -->
+    <div class="col-lg-7 slide-up stagger-2">
+        {% if analysis %}
+        <div class="card border-0 shadow-sm mb-3 border-start border-primary border-3">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-robot me-2 text-primary"></i>AI Analysis</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">{{ analysis.summary }}</p>
+                {% if analysis.findings %}
+                {% for finding in analysis.findings %}
+                <div class="alert alert-light border-start border-info border-3 mb-2">
+                    <strong class="text-info">{{ finding.term }}</strong>
+                    <p class="mb-0 small">{{ finding.explanation }}</p>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-journal-medical me-2"></i>Your Reports</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if reports %}
+                {% for r in reports %}
+                <div class="p-3 {{ 'border-bottom' if not loop.last }}">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong><i class="bi bi-file-earmark-text me-1"></i>{{ r.report_type }}</strong>
+                        <small class="text-muted">{{ r.uploaded_at[:10] if r.uploaded_at else '' }}</small>
+                    </div>
+                    {% if r.ai_summary %}
+                    <p class="mb-0 small text-muted"><i class="bi bi-robot me-1"></i>{{ r.ai_summary }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-journal-medical"></i>
+                    <p>No reports uploaded yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

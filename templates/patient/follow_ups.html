@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('follow_ups') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-arrow-repeat me-2"></i>{{ _('follow_ups') }}</h1>
+    <p>Track your follow-up recommendations</p>
+</div>
+
+{% if follow_ups %}
+<div class="row g-3">
+    {% for fu in follow_ups %}
+    <div class="col-md-6 col-lg-4 slide-up stagger-{{ loop.index if loop.index <= 6 else 6 }}">
+        <div class="card border-0 shadow-sm h-100 {{ 'opacity-50' if fu.status == 'dismissed' }}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span
+                        class="badge bg-{{ 'warning text-dark' if fu.status == 'pending' else 'success' if fu.status == 'booked' else 'secondary' }}">
+                        {{ fu.status|capitalize }}
+                    </span>
+                    {% if fu.recommended_date %}
+                    <small class="text-muted"><i class="bi bi-calendar me-1"></i>{{ fu.recommended_date }}</small>
+                    {% endif %}
+                </div>
+                <h6 class="mb-1"><i class="bi bi-person-badge me-1"></i>Dr. {{ fu.doctor_name }}</h6>
+                <small class="text-muted">{{ fu.specialization }}</small>
+                <p class="mt-2 mb-2 small">{{ fu.reason }}</p>
+                {% if fu.status == 'pending' %}
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('patient.doctors') }}" class="btn btn-sm btn-primary"><i
+                            class="bi bi-calendar-plus me-1"></i>{{ _('book') }}</a>
+                    <form method="POST" action="{{ url_for('patient.dismiss_follow_up', follow_up_id=fu.id) }}"
+                        class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-arrow-repeat"></i>
+    <p>No follow-up recommendations yet. They will appear here after completed appointments.</p>
+</div>
+{% endif %}
+{% endblock %}

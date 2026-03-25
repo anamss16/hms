@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Patient History — {{ patient.name }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-clock-history me-2"></i>{{ _('health_timeline') }} — {{ patient.name }}
+            </h1>
+            <p>Complete medical history and AI risk analysis</p>
+        </div>
+        <a href="{{ url_for('doctor.appointments') }}" class="btn btn-light btn-sm"><i
+                class="bi bi-arrow-left me-1"></i>{{ _('back') }}</a>
+    </div>
+</div>
+
+<!-- Patient Info -->
+<div class="card border-0 shadow-sm mb-4 slide-up stagger-1">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2"><strong>{{ _('name') }}:</strong> {{ patient.name }}</div>
+            <div class="col-md-2"><strong>Age:</strong> {{ patient.age or '—' }}</div>
+            <div class="col-md-2"><strong>Gender:</strong> {{ patient.gender or '—' }}</div>
+            <div class="col-md-2"><strong>Blood:</strong> {{ patient.blood_group or '—' }}</div>
+            <div class="col-md-4"><strong>Conditions:</strong> {{ patient.chronic_conditions or 'None' }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Health Risk Score -->
+{% if risk_data %}
+<div
+    class="card border-0 shadow-sm mb-4 border-start border-3 border-{{ 'danger' if risk_data.level == 'high' else 'warning' if risk_data.level == 'moderate' else 'success' }}">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="risk-gauge"
+                    style="width:100px;height:100px;border-radius:50%;border:6px solid var(--hms-{{ 'danger' if risk_data.level == 'high' else 'warning' if risk_data.level == 'moderate' else 'success' }});display:inline-flex;align-items:center;justify-content:center;flex-direction:column;">
+                    <span
+                        class="fs-3 fw-bold text-{{ 'danger' if risk_data.level == 'high' else 'warning' if risk_data.level == 'moderate' else 'success' }}">{{
+                        risk_data.overall_score }}</span>
+                    <small class="text-muted" style="font-size:0.65rem;">RISK SCORE</small>
+                </div>
+                <p class="mt-1 mb-0"><span
+                        class="badge bg-{{ 'danger' if risk_data.level == 'high' else 'warning text-dark' if risk_data.level == 'moderate' else 'success' }}">{{
+                        risk_data.level|upper }} RISK</span></p>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="bi bi-robot me-1"></i>AI Risk Factors</h6>
+                {% for risk in risk_data.risks[:4] %}
+                <div class="mb-1">
+                    <small
+                        class="badge bg-{{ 'danger' if risk.score >= 40 else 'warning text-dark' if risk.score >= 20 else 'info' }}-subtle text-{{ 'danger' if risk.score >= 40 else 'warning' if risk.score >= 20 else 'info' }}">{{
+                        risk.risk }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="col-md-5">
+                <h6><i class="bi bi-lightbulb me-1"></i>Recommendations</h6>
+                <ul class="mb-0 small">
+                    {% for rec in risk_data.recommendations[:3] %}
+                    <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Timeline -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-timeline me-2"></i>Health Records</h5>
+            </div>
+            <div class="card-body">
+                {% if records %}
+                <div class="timeline">
+                    {% for record in records %}
+                    <div class="timeline-item">
+                        <div
+                            class="timeline-marker bg-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'primary' if record.record_type == 'symptom_check' else 'secondary' }}">
+                        </div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between">
+                                <span
+                                    class="badge bg-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'primary' if record.record_type == 'symptom_check' else 'secondary' }}-subtle text-{{ 'danger' if record.record_type == 'diagnosis' else 'success' if record.record_type == 'treatment' else 'info' if record.record_type == 'prescription' else 'warning' if record.record_type == 'appointment' else 'primary' if record.record_type == 'symptom_check' else 'secondary' }}">{{
+                                    record.record_type|capitalize }}</span>
+                                <small class="text-muted">{{ record.created_at[:10] if record.created_at else ''
+                                    }}</small>
+                            </div>
+                            <p class="mb-1 mt-1">{{ record.description }}</p>
+                            {% if record.doctor_name %}<small class="text-muted">Dr. {{ record.doctor_name }}</small>{%
+                            endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No health records found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-file-medical me-2"></i>{{ _('nav_prescriptions') }}</h5>
+            </div>
+            <div class="card-body">
+                {% if prescriptions %}
+                {% for rx in prescriptions %}
+                <div class="border-bottom pb-2 mb-2">
+                    <strong>{{ rx.medication }}</strong>
+                    {% if rx.dosage %}<br><small class="text-muted">{{ rx.dosage }}</small>{% endif %}
+                    {% if rx.instructions %}<br><small class="text-info">{{ rx.instructions }}</small>{% endif %}
+                    <br><small class="text-muted">{{ rx.created_at[:10] if rx.created_at else '' }} — Dr. {{
+                        rx.doctor_name }}</small>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center small">{{ _('no_prescriptions') }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-calendar me-2"></i>Past Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if past_appointments %}
+                {% for apt in past_appointments[:10] %}
+                <div class="border-bottom pb-2 mb-2 d-flex justify-content-between">
+                    <div>
+                        <strong>{{ apt.date }}</strong> at {{ apt.time_slot }}
+                        <br><small class="text-muted">Dr. {{ apt.doctor_name }}</small>
+                    </div>
+                    <span
+                        class="badge bg-{{ 'success' if apt.status == 'completed' else 'warning text-dark' if apt.status == 'scheduled' else 'secondary' }} align-self-start">{{
+                        apt.status }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center small">No past appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

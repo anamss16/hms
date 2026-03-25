@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('family_management') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-people me-2"></i>{{ _('family_management') }}</h1>
+            <p>Manage your family members and book appointments for them</p>
+        </div>
+        <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addFamilyModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Member
+        </button>
+    </div>
+</div>
+
+<!-- Family Members -->
+<div class="row g-3">
+    <!-- Self -->
+    <div class="col-md-6 col-lg-4 slide-up stagger-1">
+        <div class="card border-0 shadow-sm h-100 border-start border-primary border-3">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div
+                        style="width:48px;height:48px;border-radius:50%;background:var(--hms-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-person text-white fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">{{ patient.name }}</h6>
+                        <small class="text-muted">Self</small>
+                    </div>
+                </div>
+                <div class="small">
+                    <p class="mb-1"><strong>Age:</strong> {{ patient.age or '—' }} | <strong>Gender:</strong> {{
+                        patient.gender or '—' }}</p>
+                    {% if patient.blood_group %}<p class="mb-1"><strong>Blood:</strong> {{ patient.blood_group }}</p>{%
+                    endif %}
+                    {% if patient.chronic_conditions %}<p class="mb-0"><strong>Conditions:</strong> {{
+                        patient.chronic_conditions }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for member in family_members %}
+    <div class="col-md-6 col-lg-4 slide-up stagger-{{ loop.index + 1 if loop.index < 6 else 6 }}">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            style="width:48px;height:48px;border-radius:50%;background:rgba(79,70,229,0.1);display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-person text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">{{ member.name }}</h6>
+                            <small class="text-muted">{{ member.relationship or 'Family' }}</small>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('patient.delete_family_member', member_id=member.id) }}"
+                        class="d-inline" onsubmit="return confirm('Remove {{ member.name }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                </div>
+                <div class="small">
+                    <p class="mb-1"><strong>Age:</strong> {{ member.age or '—' }} | <strong>Gender:</strong> {{
+                        member.gender or '—' }}</p>
+                    {% if member.blood_group %}<p class="mb-1"><strong>Blood:</strong> {{ member.blood_group }}</p>{%
+                    endif %}
+                    {% if member.chronic_conditions %}<p class="mb-0"><strong>Conditions:</strong> {{
+                        member.chronic_conditions }}</p>{% endif %}
+                </div>
+                <a href="{{ url_for('patient.doctors') }}" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                    <i class="bi bi-calendar-plus me-1"></i>Book for {{ member.name }}
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Family Member Modal -->
+<div class="modal fade" id="addFamilyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Add Family Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relationship</label>
+                            <select name="relationship" class="form-select">
+                                <option value="Spouse">Spouse</option>
+                                <option value="Child">Child</option>
+                                <option value="Parent">Parent</option>
+                                <option value="Sibling">Sibling</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-select">
+                                <option value="">—</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Blood Group</label>
+                            <select name="blood_group" class="form-select">
+                                <option value="">—</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Chronic Conditions</label>
+                            <input type="text" name="chronic_conditions" class="form-control"
+                                placeholder="e.g. Diabetes, Hypertension">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('cancel') }}</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

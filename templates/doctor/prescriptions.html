@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('nav_prescriptions') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-file-medical me-2"></i>{{ _('nav_prescriptions') }}</h1>
+    <p>All prescriptions you've issued</p>
+</div>
+
+<div class="row g-3">
+    {% if prescriptions %}
+    {% for rx in prescriptions %}
+    <div class="col-md-6 col-lg-4 slide-up stagger-{{ loop.index if loop.index <= 6 else 6 }}">
+        <div class="card border-0 shadow-sm h-100 prescription-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h6 class="card-title mb-0"><i class="bi bi-person me-1"></i>{{ rx.patient_name }}</h6>
+                    <small class="text-muted">{{ rx.created_at[:10] if rx.created_at else '' }}</small>
+                </div>
+                <div class="prescription-detail">
+                    <div class="mb-2">
+                        <span class="badge bg-primary-subtle text-primary mb-1">{{ _('medication') }}</span>
+                        <p class="mb-0 fw-medium">{{ rx.medication }}</p>
+                    </div>
+                    {% if rx.dosage %}
+                    <div class="mb-2">
+                        <span class="badge bg-success-subtle text-success mb-1">{{ _('dosage') }}</span>
+                        <p class="mb-0">{{ rx.dosage }}</p>
+                    </div>
+                    {% endif %}
+                    {% if rx.instructions %}
+                    <div>
+                        <span class="badge bg-info-subtle text-info mb-1">{{ _('instructions') }}</span>
+                        <p class="mb-0 small">{{ rx.instructions }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if rx.appointment_date %}
+                <div class="mt-2 pt-2 border-top">
+                    <small class="text-muted"><i class="bi bi-calendar me-1"></i>Appointment: {{ rx.appointment_date
+                        }}</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <p class="text-muted text-center py-4">{{ _('no_prescriptions') }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

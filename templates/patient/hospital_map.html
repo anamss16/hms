@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('hospital_map') }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #hospitalMap {
+        height: 450px;
+        border-radius: var(--hms-radius);
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-hospital me-2"></i>{{ _('hospital_map') }}</h1>
+    <p>Find nearby hospitals, get directions, and call for ambulance</p>
+</div>
+
+<!-- Map -->
+<div class="card border-0 shadow-sm mb-4 slide-up stagger-1">
+    <div class="card-body p-0">
+        <div id="hospitalMap"></div>
+    </div>
+</div>
+
+<!-- Hospital List -->
+<div class="row g-3">
+    {% if hospitals %}
+    {% for h in hospitals %}
+    <div class="col-md-6 col-lg-4 slide-up stagger-{{ loop.index if loop.index <= 6 else 6 }}">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-hospital me-1 text-primary"></i>{{ h.name }}</h5>
+                {% if h.address %}<p class="mb-1 small"><i class="bi bi-geo-alt me-1 text-muted"></i>{{ h.address }}</p>
+                {% endif %}
+                {% if h.city %}<p class="mb-1 small"><i class="bi bi-building me-1 text-muted"></i>{{ h.city }}</p>{%
+                endif %}
+                {% if h.phone %}<p class="mb-1 small"><i class="bi bi-telephone me-1 text-muted"></i>{{ h.phone }}</p>{%
+                endif %}
+                {% if h.ambulance_number %}
+                <div class="mb-2">
+                    <a href="tel:{{ h.ambulance_number }}" class="btn btn-sm btn-danger">
+                        <i class="bi bi-telephone-fill me-1"></i>Ambulance: {{ h.ambulance_number }}
+                    </a>
+                </div>
+                {% endif %}
+                {% if h.latitude and h.longitude %}
+                <div class="mt-2">
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ h.latitude }},{{ h.longitude }}"
+                        target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-signpost me-1"></i>{{ _('get_directions') }}
+                    </a>
+                    <button class="btn btn-sm btn-outline-secondary"
+                        onclick="focusHospital({{ h.latitude }}, {{ h.longitude }})">
+                        <i class="bi bi-geo me-1"></i>{{ _('view_on_map') }}
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-hospital"></i>
+            <p>{{ _('no_records') }}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const hospitals = [
+        {% for h in hospitals %}
+    {% if h.latitude and h.longitude %}
+    { name: "{{ h.name }}", lat: { { h.latitude } }, lng: { { h.longitude } }, address: "{{ h.address or '' }}", phone: "{{ h.phone or '' }}", ambulance: "{{ h.ambulance_number or '' }}" },
+    {% endif %}
+    {% endfor %}
+];
+
+    // Initialize map — defaults to India center
+    const map = L.map('hospitalMap').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Add hospital markers
+    const markers = [];
+    hospitals.forEach(h => {
+        const ambulanceHtml = h.ambulance ? `<br><a href="tel:${h.ambulance}" style="color:#dc3545;font-weight:600;"><i class="bi bi-telephone-fill"></i> Ambulance: ${h.ambulance}</a>` : '';
+        const marker = L.marker([h.lat, h.lng]).addTo(map)
+            .bindPopup(`<strong>${h.name}</strong><br>${h.address}<br>${h.phone ? 'Phone: ' + h.phone : ''}${ambulanceHtml}`);
+        markers.push(marker);
+    });
+
+    // Fit bounds if we have markers
+    if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+    }
+
+    // Try to get user location
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            const userLat = pos.coords.latitude;
+            const userLng = pos.coords.longitude;
+            L.marker([userLat, userLng], {
+                icon: L.divIcon({
+                    className: 'user-location-marker',
+                    html: '<div style="background:#4285f4;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 0 6px rgba(66,133,244,0.5);"></div>',
+                    iconSize: [14, 14]
+                })
+            }).addTo(map).bindPopup('Your Location');
+
+            if (markers.length > 0) {
+                const allPoints = markers.map(m => m.getLatLng());
+                allPoints.push(L.latLng(userLat, userLng));
+                map.fitBounds(L.latLngBounds(allPoints).pad(0.2));
+            }
+        });
+    }
+
+    function focusHospital(lat, lng) {
+        map.setView([lat, lng], 15);
+    }
+</script>
+{% endblock %}

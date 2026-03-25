@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-container fade-in">
+    <!-- Floating shapes -->
+    <div class="auth-shape auth-shape-1"></div>
+    <div class="auth-shape auth-shape-2"></div>
+    <div class="auth-shape auth-shape-3"></div>
+
+    <div class="auth-card card" style="max-width:520px">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <h2>Create Account</h2>
+            <p>Register as a new patient</p>
+        </div>
+        <div class="auth-body">
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row slide-up stagger-1">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="johndoe"
+                            required>
+                    </div>
+                </div>
+                <div class="mb-3 slide-up stagger-2">
+                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com"
+                        required>
+                </div>
+                <div class="row slide-up stagger-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password" name="password"
+                            placeholder="Min 6 characters" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="confirm_password" class="form-label">Confirm Password <span
+                                class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                            placeholder="Re-enter password" required>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <p class="text-muted slide-up stagger-4" style="font-size:0.8rem"><i
+                        class="bi bi-info-circle me-1"></i>Optional patient details</p>
+                <div class="row slide-up stagger-4">
+                    <div class="col-md-4 mb-3">
+                        <label for="age" class="form-label">Age</label>
+                        <input type="number" class="form-control" id="age" name="age" min="0" max="150"
+                            placeholder="25">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="gender" class="form-label">Gender</label>
+                        <select class="form-select" id="gender" name="gender">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="1234567890">
+                    </div>
+                </div>
+                <div class="mb-4 slide-up stagger-5">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" name="address"
+                        placeholder="123 Main Street, City">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3 slide-up stagger-6">
+                    <i class="bi bi-person-plus me-2"></i>Create Account
+                </button>
+                <p class="text-center text-muted mb-0 slide-up stagger-6" style="font-size:0.875rem">
+                    Already have an account? <a href="{{ url_for('auth.login') }}"
+                        class="text-decoration-none fw-500">Sign in</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

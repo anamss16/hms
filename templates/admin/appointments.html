@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('nav_appointments') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <h1 class="h3 mb-1"><i class="bi bi-calendar-check me-2"></i>{{ _('nav_appointments') }}</h1>
+    <p>All scheduled and completed appointments</p>
+</div>
+
+<div class="card border-0 shadow-sm slide-up">
+    <div class="card-body p-0">
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>{{ _('date') }}</th>
+                        <th>{{ _('time') }}</th>
+                        <th>Priority</th>
+                        <th>{{ _('status') }}</th>
+                        <th>{{ _('actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>{{ apt.id }}</td>
+                        <td>{{ apt.patient_name }}</td>
+                        <td>Dr. {{ apt.doctor_name }}</td>
+                        <td>{{ apt.date }}</td>
+                        <td>{{ apt.time_slot }}</td>
+                        <td>
+                            <span class="badge priority-badge priority-{{ apt.priority }}">
+                                {{ apt.priority|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <span
+                                class="badge bg-{{ 'success' if apt.status == 'completed' else 'warning text-dark' if apt.status == 'scheduled' else 'secondary' }}">
+                                {{ apt.status|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if apt.status == 'scheduled' %}
+                            <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
+                                data-bs-target="#reassignModal{{ apt.id }}">
+                                <i class="bi bi-arrow-repeat me-1"></i>{{ _('reassign_doctor') }}
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Reassign Modal -->
+                    {% if apt.status == 'scheduled' %}
+                    <div class="modal fade" id="reassignModal{{ apt.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title"><i class="bi bi-arrow-repeat me-2"></i>{{
+                                        _('reassign_doctor') }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST"
+                                    action="{{ url_for('admin.reassign_appointment', appointment_id=apt.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-body">
+                                        <p>Reassign appointment #{{ apt.id }} ({{ apt.patient_name }}) from <strong>Dr.
+                                                {{ apt.doctor_name }}</strong> to:</p>
+                                        <select name="new_doctor_id" class="form-select" required>
+                                            <option value="">Select Doctor...</option>
+                                        </select>
+                                        <small class="text-muted mt-2 d-block">Only available doctors are shown.</small>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{
+                                            _('cancel') }}</button>
+                                        <button type="submit" class="btn btn-warning">{{ _('reassign_doctor')
+                                            }}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4">{{ _('no_records') }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Populate doctor dropdowns in reassign modals
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('show.bs.modal', function () {
+            const select = this.querySelector('select[name="new_doctor_id"]');
+            if (select && select.options.length <= 1) {
+                fetch('{{ url_for("admin.doctors") }}')
+                    .then(r => r.text())
+                    .then(html => {
+                        // We'll just use a simpler approach - static list
+                    })
+                    .catch(() => { });
+            }
+        });
+    });
+</script>
+<!-- Inject doctors list statically -->
+<script>
+    (function () {
+        const doctorsData = [
+            {% for apt in appointments %}{% endfor %}
+    ];
+    // Fetch available doctors for reassignment
+    const selects = document.querySelectorAll('select[name="new_doctor_id"]');
+    // Pre-populate with a request
+    fetch('/admin/doctors')
+        .then(r => r.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const rows = doc.querySelectorAll('tbody tr');
+            selects.forEach(sel => {
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 2) {
+                        const id = cells[0].textContent.trim();
+                        const name = cells[1].textContent.trim();
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = name;
+                        sel.appendChild(opt);
+                    }
+                });
+            });
+        })
+        .catch(() => { });
+}) ();
+</script>
+{% endblock %}

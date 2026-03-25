@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('language', 'en') }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Intelligent Hospital Management System — AI-powered healthcare platform">
+    <title>{% block title %}HMS{% endblock %} | HMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/"><i class="bi bi-hospital me-2"></i>HMS<sup class="ms-1"
+                    style="font-size:0.5rem">AI</sup></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if current_user.is_authenticated %}
+
+                    {% if current_user.role == 'admin' %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>{{ _('dashboard') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.doctors') }}"><i
+                                class="bi bi-person-badge me-1"></i>{{ _('nav_doctors') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.patients') }}"><i
+                                class="bi bi-people me-1"></i>{{ _('nav_patients') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.appointments') }}"><i
+                                class="bi bi-calendar me-1"></i>{{ _('nav_appointments') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.hospitals') }}"><i
+                                class="bi bi-hospital me-1"></i>{{ _('nav_hospitals') }}</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i
+                                class="bi bi-robot me-1"></i>Intelligence</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('admin.analytics') }}"><i
+                                        class="bi bi-graph-up me-2"></i>Analytics</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.queue') }}"><i
+                                        class="bi bi-clock-history me-2"></i>Queue</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.outbreaks') }}"><i
+                                        class="bi bi-shield-exclamation me-2"></i>Outbreaks</a></li>
+                        </ul>
+                    </li>
+
+                    {% elif current_user.role == 'doctor' %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('doctor.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>{{ _('dashboard') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('doctor.appointments') }}"><i
+                                class="bi bi-calendar me-1"></i>{{ _('nav_appointments') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('doctor.prescriptions') }}"><i
+                                class="bi bi-file-medical me-1"></i>{{ _('nav_prescriptions') }}</a></li>
+
+                    {% elif current_user.role == 'patient' %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('patient.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>{{ _('dashboard') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('patient.doctors') }}"><i
+                                class="bi bi-person-badge me-1"></i>{{ _('find_doctors') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('patient.appointments') }}"><i
+                                class="bi bi-calendar me-1"></i>{{ _('nav_appointments') }}</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i
+                                class="bi bi-robot me-1"></i>AI Tools</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('patient.symptom_checker') }}"><i
+                                        class="bi bi-clipboard2-pulse me-2"></i>{{ _('symptom_checker') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patient.reports') }}"><i
+                                        class="bi bi-file-earmark-medical me-2"></i>{{ _('health_reports') }}</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i
+                                class="bi bi-heart me-1"></i>Health</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('patient.prescriptions') }}"><i
+                                        class="bi bi-file-medical me-2"></i>{{ _('nav_prescriptions') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patient.health_history') }}"><i
+                                        class="bi bi-clock-history me-2"></i>{{ _('health_timeline') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patient.follow_ups') }}"><i
+                                        class="bi bi-arrow-repeat me-2"></i>{{ _('follow_ups') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patient.family') }}"><i
+                                        class="bi bi-people me-2"></i>{{ _('family_management') }}</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('patient.hospitals') }}"><i
+                                class="bi bi-geo-alt me-1"></i>{{ _('nav_hospitals') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('patient.queue_status') }}"><i
+                                class="bi bi-clock me-1"></i>Queue</a></li>
+                    {% endif %}
+
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav">
+                    <!-- Language Switcher -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-translate me-1"></i>{{ 'हि' if session.get('language') == 'hi' else 'EN' }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='en') }}">🇬🇧
+                                    English</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='hi') }}">🇮🇳 हिन्दी</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>{{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-muted">Role: {{ current_user.role|capitalize
+                                    }}</span></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i
+                                        class="bi bi-box-arrow-right me-1"></i>{{ _('logout') }}</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">{{ _('login') }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">{{ _('register')
+                            }}</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="container-fluid py-4 px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="hms-footer">
+        <div class="container-fluid px-4">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center text-md-start mb-2 mb-md-0">
+                    <span class="footer-brand"><i class="bi bi-hospital me-1"></i>HMS<sup
+                            style="font-size:0.5rem">AI</sup></span>
+                </div>
+                <div class="col-md-4 text-center mb-2 mb-md-0">
+                    <p class="mb-0">&copy; 2026 Hospital Management System. All rights reserved.</p>
+                </div>
+                <div class="col-md-4 text-center text-md-end">
+                    <span class="text-muted" style="font-size:0.75rem"><i class="bi bi-shield-check me-1"></i>Secure &
+                        HIPAA Compliant</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top -->
+    <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        title="Scroll to top">
+        <i class="bi bi-chevron-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Scroll-to-top visibility
+        const scrollBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+            scrollBtn.classList.toggle('visible', window.scrollY > 300);
+        });
+
+        // Stagger animation on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.fade-in, .slide-up, .scale-in').forEach((el, i) => {
+                el.style.animationDelay = `${i * 0.05}s`;
+            });
+
+            // Count-up animation for stat numbers
+            document.querySelectorAll('.count-up').forEach(el => {
+                const target = parseInt(el.textContent) || 0;
+                if (target === 0) return;
+                let current = 0;
+                const step = Math.ceil(target / 30);
+                const interval = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(interval);
+                    }
+                    el.textContent = current;
+                }, 30);
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

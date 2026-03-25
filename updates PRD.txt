@@ -1,0 +1,134 @@
+Hospital Management System (HMS) - Product Requirements Document (Enhanced Version)
+1. Project Overview
+The Hospital Management System (HMS) is a web-based healthcare platform designed to digitize and automate hospital operations. 
+The enhanced version expands the MVP capabilities to include intelligent appointment management, telemedicine features, 
+patient communication tools, and support for large healthcare networks.
+
+The platform will allow hospitals, clinics, and healthcare networks to efficiently manage patients, doctors, consultations, 
+appointments, prescriptions, and health records while improving patient experience through automation and digital services.
+2. Goals and Objectives
+• Digitally manage patient records and appointment scheduling.
+• Enable online appointment booking with smart time suggestions.
+• Support SMS reminders and notifications for appointments.
+• Enable online video consultation between doctors and patients.
+• Manage digital prescriptions for patients.
+• Maintain complete patient health history timeline.
+• Provide multi‑hospital support for healthcare networks.
+• Provide real-time doctor switching for emergency cases.
+• Offer route guidance for patients visiting hospitals.
+• Provide multi-language support for better accessibility.
+3. Target Users
+Admin:
+Manages hospitals, doctors, patient records, appointments, and system configuration.
+
+Doctors:
+View appointments, attend online consultations, issue digital prescriptions, and access patient history.
+
+Patients:
+Book appointments, receive reminders, attend video consultations, view prescriptions, and access their medical history.
+4. Core System Modules
+1. Authentication and Security Module
+• Role-based login (Admin, Doctor, Patient).
+• Secure authentication and encrypted data storage.
+
+2. Admin Module
+• Manage hospitals, departments, and doctors.
+• Monitor appointments and system activity.
+• Manage system settings including language options.
+
+3. Doctor Module
+• View daily schedules.
+• Attend video consultations.
+• Access patient medical history.
+• Issue digital prescriptions.
+
+4. Patient Module
+• Register and manage profile.
+• Book appointments.
+• View medical history timeline.
+• Receive reminders and notifications.
+5. New Advanced Features
+SMS Appointment Reminders
+• Automated SMS notifications sent before scheduled appointments.
+• Reduces missed appointments and improves hospital workflow.
+
+Online Video Consultation Integration
+• Patients and doctors can connect through integrated video consultation.
+• Enables remote healthcare services and telemedicine support.
+
+Digital Prescription Management
+• Doctors can generate and store digital prescriptions.
+• Patients can download or view prescriptions anytime.
+
+Patient Health History Timeline
+• A chronological timeline of patient health records including:
+  - past appointments
+  - diagnoses
+  - prescriptions
+  - treatments
+• Helps doctors quickly understand patient history.
+
+Multi‑Hospital Support
+• System can support multiple hospitals in a network.
+• Centralized data management with hospital-specific access.
+
+Route Guiding System
+• Integrated map navigation guiding patients to hospital locations.
+• Helps patients easily locate hospital branches.
+
+Real-Time Doctor Switching (Emergency Priority System)
+• If a high‑priority emergency case arrives while a doctor is attending a minor case,
+  the system can dynamically reassign appointments.
+• Ensures critical patients receive immediate attention.
+
+Smart Time Suggestions
+• If multiple patients book the same time slot,
+  the system automatically suggests alternate available time slots.
+
+Language Switching
+• Users can change the application language according to preference.
+• Improves usability for multilingual users.
+6. Functional Requirements
+• User registration and role-based login.
+• CRUD operations for doctors, hospitals, and patient profiles.
+• Appointment booking and management.
+• SMS notification integration.
+• Video consultation functionality.
+• Digital prescription creation and storage.
+• Patient health history tracking.
+• Multi-hospital network management.
+• Smart scheduling and time suggestion algorithm.
+• Emergency priority doctor reassignment.
+• Multi-language support.
+7. Non‑Functional Requirements
+• System should support high availability for hospitals.
+• Secure storage of patient medical records.
+• Scalable architecture to support hospital networks.
+• Fast response time for appointment booking and doctor assignment.
+• Compliance with healthcare data privacy standards.
+8. Technology Stack
+Backend:
+Python using Flask or Django framework.
+
+Frontend:
+HTML, CSS, Bootstrap, JavaScript, and optionally React for enhanced UI.
+
+Database:
+SQLite for development and PostgreSQL/MySQL for production.
+
+Integrations:
+SMS API for notifications.
+Video API (WebRTC, Zoom SDK, or similar) for telemedicine.
+Map API for route guidance.
+9. System Architecture
+The system follows a three-layer architecture:
+
+Presentation Layer (Frontend)
+Handles the user interface including dashboards and booking systems.
+
+Application Layer (Backend)
+Contains the business logic such as appointment scheduling, doctor assignment,
+and telemedicine functionality.
+
+Data Layer (Database)
+Stores patient records, doctor data, prescriptions, hospitals, and appointments.

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('create_prescription') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-file-medical me-2"></i>{{ _('create_prescription') }}</h1>
+            <p>Issue a new prescription for your patient</p>
+        </div>
+        <a href="{{ url_for('doctor.appointments') }}" class="btn btn-light btn-sm"><i
+                class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm slide-up">
+            <div class="card-header bg-transparent">
+                <h4 class="mb-0"><i class="bi bi-file-medical me-2"></i>{{ _('create_prescription') }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light border mb-4">
+                    <div class="row">
+                        <div class="col-md-6"><strong>Patient:</strong> {{ appointment.patient_name }}</div>
+                        <div class="col-md-6"><strong>{{ _('date') }}:</strong> {{ appointment.date }} at {{
+                            appointment.time_slot }}</div>
+                    </div>
+                </div>
+
+                {% if existing_meds %}
+                <div class="alert alert-info mb-3">
+                    <h6 class="mb-2"><i class="bi bi-capsule me-1"></i>Current Medications:</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for med in existing_meds %}
+                        <span class="badge bg-info-subtle text-info">{{ med }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Drug Interaction Warnings -->
+                {% if drug_warnings %}
+                <div class="alert alert-danger border-0 mb-3">
+                    <h6 class="mb-2"><i class="bi bi-exclamation-triangle me-1"></i>⚠️ Drug Interaction Warnings</h6>
+                    {% for w in drug_warnings %}
+                    <div
+                        class="mb-2 p-2 bg-white rounded border-start border-3 border-{{ 'danger' if w.severity == 'high' else 'warning' }}">
+                        <strong>{{ w.drug1 }} ↔ {{ w.drug2 }}</strong>
+                        <p class="mb-0 small">{{ w.warning }}</p>
+                    </div>
+                    {% endfor %}
+                    <p class="mb-0 mt-2 small"><i class="bi bi-info-circle me-1"></i>Confirm below to proceed despite
+                        warnings.</p>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% if drug_warnings %}
+                    <input type="hidden" name="confirmed" value="true">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('medication') }} *</label>
+                        <textarea name="medication" class="form-control" rows="3"
+                            placeholder="Enter medication names, one per line..."
+                            required>{{ medication or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('dosage') }}</label>
+                        <input type="text" name="dosage" class="form-control" placeholder="e.g. 1 tablet twice daily"
+                            value="{{ dosage or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('instructions') }}</label>
+                        <textarea name="instructions" class="form-control" rows="3"
+                            placeholder="Special instructions...">{{ instructions or '' }}</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if drug_warnings %}
+                        <button type="submit" class="btn btn-warning"><i
+                                class="bi bi-exclamation-triangle me-1"></i>Confirm Despite Warnings</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>{{
+                            _('create_prescription') }}</button>
+                        {% endif %}
+                        <a href="{{ url_for('doctor.appointments') }}" class="btn btn-outline-secondary">{{ _('cancel')
+                            }}</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

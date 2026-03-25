@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Navigate — {{ hospital.name }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4 fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-signpost-2 me-2"></i>Indoor Navigation</h1>
+            <p>{{ hospital.name }} — Find departments and scan QR codes</p>
+        </div>
+        <a href="{{ url_for('patient.hospitals') }}" class="btn btn-light btn-sm"><i
+                class="bi bi-arrow-left me-1"></i>{{ _('back') }}</a>
+    </div>
+</div>
+
+<!-- Hospital Info -->
+<div class="card border-0 shadow-sm mb-4 slide-up stagger-1">
+    <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-primary-subtle"><i class="bi bi-hospital fs-3 text-primary"></i></div>
+        <div>
+            <h5 class="mb-0">{{ hospital.name }}</h5>
+            <p class="mb-0 text-muted small">{{ hospital.address or '' }} {{ hospital.city or '' }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Floor Map -->
+<div class="row g-4">
+    <div class="col-lg-8 slide-up stagger-2">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-map me-2"></i>Department Map</h5>
+            </div>
+            <div class="card-body">
+                <!-- Visual floor layout -->
+                {% set floors = {} %}
+                {% for dept in departments %}
+                {% if dept.floor not in floors %}
+                {% set _ = floors.update({dept.floor: []}) %}
+                {% endif %}
+                {% set _ = floors[dept.floor].append(dept) %}
+                {% endfor %}
+
+                {% for floor_name in ['3rd', '2nd', '1st', 'Ground'] %}
+                <div class="floor-section mb-3">
+                    <h6 class="text-muted mb-2"><i class="bi bi-layers me-1"></i>{{ floor_name }} Floor</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for dept in departments %}
+                        {% if dept.floor == floor_name %}
+                        <div class="dept-card p-3 rounded border text-center"
+                            style="min-width:130px;cursor:pointer;transition:var(--hms-transition);"
+                            onclick="showDeptQR('{{ dept.name }}', '{{ dept.floor }}', '{{ dept.wing }}')"
+                            onmouseover="this.style.borderColor='var(--hms-primary-light)';this.style.transform='translateY(-2px)';this.style.boxShadow='var(--hms-shadow-md)'"
+                            onmouseout="this.style.borderColor='';this.style.transform='';this.style.boxShadow=''">
+                            <i class="bi bi-{{ dept.icon }} fs-4 text-primary d-block mb-1"></i>
+                            <strong class="small">{{ dept.name }}</strong>
+                            <br><small class="text-muted">{{ dept.wing }} Wing</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code & Doctors -->
+    <div class="col-lg-4 slide-up stagger-3">
+        <div class="card border-0 shadow-sm mb-3" id="qrCard" style="display:none;">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-qr-code me-2"></i>Scan to Navigate</h5>
+            </div>
+            <div class="card-body text-center">
+                <div id="qrCode" class="mb-2"></div>
+                <p id="qrLabel" class="fw-medium mb-0"></p>
+                <small id="qrSublabel" class="text-muted"></small>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Doctors Here</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if doctors %}
+                {% for doc in doctors %}
+                <div class="p-3 {{ 'border-bottom' if not loop.last }}">
+                    <strong>Dr. {{ doc.name }}</strong>
+                    <br><small class="text-muted">{{ doc.specialization }}</small>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3 small">No doctors assigned to this hospital.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+    function showDeptQR(name, floor, wing) {
+        const card = document.getElementById('qrCard');
+        card.style.display = 'block';
+        document.getElementById('qrLabel').textContent = name;
+        document.getElementById('qrSublabel').textContent = floor + ' Floor — ' + wing + ' Wing';
+
+        // Generate QR
+        const qrDiv = document.getElementById('qrCode');
+        qrDiv.innerHTML = '';
+        const qr = qrcode(0, 'M');
+        qr.addData('HMS-NAV:' + name + '|' + floor + '|' + wing);
+        qr.make();
+        qrDiv.innerHTML = qr.createSvgTag(5);
+
+        // Scroll to QR
+        card.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+{% endblock %}
